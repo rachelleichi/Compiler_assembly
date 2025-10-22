@@ -6,17 +6,17 @@
 //  it under the terms of the GNU General Public License as published by
 //  the Free Software Foundation, either version 3 of the License, or
 //  (at your option) any later version.
-//  
+//
 //  This program is distributed in the hope that it will be useful,
 //  but WITHOUT ANY WARRANTY; without even the implied warranty of
 //  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //  GNU General Public License for more details.
-//  
+//
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 // Build with "make compilateur"
-//pour lancer ddd // ddd test
+
 
 #include <string>
 #include <iostream>
@@ -31,7 +31,7 @@ using namespace std;
 enum OPREL {EQU, DIFF, INF, SUP, INFE, SUPE, WTFR};
 enum OPADD {ADD, SUB, OR, WTFA};
 enum OPMUL {MUL, DIV, MOD, AND ,WTFM};
-//added
+//added by melissa ligne 35
 enum TYPES {INTEGER, BOOLEAN, CHAR, DOUBLE};
 
 TOKEN current;				// Current token
@@ -42,7 +42,7 @@ FlexLexer* lexer = new yyFlexLexer; // This is the flex tokeniser
 // lexer->yylex() returns the type of the lexicon entry (see enum TOKEN in tokeniser.h)
 // and lexer->YYText() returns the lexicon entry as a string
 
-	
+
 set<string> DeclaredVariables;
 unsigned long TagNumber=0;
 
@@ -71,74 +71,45 @@ void Error(string s){
 
 // AdditiveOperator := "+" | "-" | "||"
 // MultiplicativeOperator := "*" | "/" | "%" | "&&"
-// RelationalOperator := "==" | "!=" | "<" | ">" | "<=" | ">="  
+// RelationalOperator := "==" | "!=" | "<" | ">" | "<=" | ">="
 // Digit := "0"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9"
 // Letter := "a"|...|"z"
 
 
-
-// ddd test
-
-
-	
-		
 void Identifier(void){
 	cout << "\tpush "<<lexer->YYText()<<endl;
-	current=(TOKEN) lexer->yylex();// retourn le type de l'nite lexical
+	current=(TOKEN) lexer->yylex();
 }
 
 void Number(void){
-	cout <<"\tpush $"<<atoi(lexer->YYText())<<endl;//atoi convertie le string en int 
-	current=(TOKEN) lexer->yylex(); // avancer la lexteur 
+	cout <<"\tpush $"<<atoi(lexer->YYText())<<endl;
+	current=(TOKEN) lexer->yylex();
 }
+
 bool Expression(void);			// Called by Term() and calls Term()
 
 void Factor(void){
-	if(current==RPARENT){//parenthese ouvrrante
-		current=(TOKEN) lexer->yylex();//readChar 
+	if(current==RPARENT){
+		current=(TOKEN) lexer->yylex();
 		Expression();
-		if(current!=LPARENT)//parenthse fermante 
-			Error("')' était attendu ");		// ")" expected
+		if(current!=LPARENT)
+			Error("')' était attendu");		// ")" expected
 		else
 			current=(TOKEN) lexer->yylex();
 	}
-	else 
+	else
 		if (current==NUMBER)
 			Number();
 	     	else
 				if(current==ID)
 					Identifier();
 				else
-		
-		
 					Error("'(' ou chiffre ou lettre attendue");
 }
 
-
-
-
-
-
-
-
-
-// void factor(void)
-// {
-//    if(current == RPARENT){
-// 	current ==(TOKEN)lexer->yylex();
-//    }
-//    if(current == LPARENT)
-//    {
-
-//    }
-
-// }
-
-
-// FlexLexer* lexer = new yyFlex
 // MultiplicativeOperator := "*" | "/" | "%" | "&&"
-OPMUL MultiplicativeOperator(void){//retourne l'operateur
-	OPMUL opmul;//operateur multiplicatif 
+OPMUL MultiplicativeOperator(void){
+	OPMUL opmul;
 	if(strcmp(lexer->YYText(),"*")==0)
 		opmul=MUL;
 	else if(strcmp(lexer->YYText(),"/")==0)
@@ -147,7 +118,7 @@ OPMUL MultiplicativeOperator(void){//retourne l'operateur
 		opmul=MOD;
 	else if(strcmp(lexer->YYText(),"&&")==0)
 		opmul=AND;
-	else opmul=WTFM;//valeur d'erreur
+	else opmul=WTFM;
 	current=(TOKEN) lexer->yylex();
 	return opmul;
 }
@@ -156,7 +127,7 @@ OPMUL MultiplicativeOperator(void){//retourne l'operateur
 void Term(void){
 	OPMUL mulop;
 	Factor();
-	while(current==MULOP){ //si current est un * or / or && or %
+	while(current==MULOP){
 		mulop=MultiplicativeOperator();		// Save operator in local variable
 		Factor();
 		cout << "\tpop %rbx"<<endl;	// get first operand
@@ -171,12 +142,12 @@ void Term(void){
 				cout << "\tpush %rax\t# MUL"<<endl;	// store result
 				break;
 			case DIV:
-				cout << "\tmovq $0, %rdx"<<endl; 	// Higher part of numerator  
+				cout << "\tmovq $0, %rdx"<<endl; 	// Higher part of numerator
 				cout << "\tdiv %rbx"<<endl;			// quotient goes to %rax
 				cout << "\tpush %rax\t# DIV"<<endl;		// store result
 				break;
 			case MOD:
-				cout << "\tmovq $0, %rdx"<<endl; 	// Higher part of numerator  
+				cout << "\tmovq $0, %rdx"<<endl; 	// Higher part of numerator
 				cout << "\tdiv %rbx"<<endl;			// remainder goes to %rdx
 				cout << "\tpush %rdx\t# MOD"<<endl;		// store result
 				break;
@@ -212,11 +183,11 @@ void SimpleExpression(void){
 		switch(adop){
 			case OR:
 				cout << "\taddq	%rbx, %rax\t# OR"<<endl;// operand1 OR operand2
-				break;			
+				break;
 			case ADD:
 				cout << "\taddq	%rbx, %rax\t# ADD"<<endl;	// add both operands
-				break;			
-			case SUB:	
+				break;
+			case SUB:
 				cout << "\tsubq	%rbx, %rax\t# SUB"<<endl;	// substract both operands
 				break;
 			default:
@@ -227,22 +198,18 @@ void SimpleExpression(void){
 
 }
 
-
-
-
-
 // DeclarationPart := "[" Ident {"," Ident} "]"
 void DeclarationPart(void){
 	if(current!=RBRACKET)
 		Error("caractère '[' attendu");
-	cout << "\t.data"<<endl;//declaer une section de donnees
+	cout << "\t.data"<<endl;
 	cout << "\t.align 8"<<endl;
-	
+
 	current=(TOKEN) lexer->yylex();
 	if(current!=ID)
 		Error("Un identificater était attendu");
-	cout << lexer->YYText() << ":\t.quad 0"<<endl;//reserver 8 octet pour cet identificateur + init 0
-	DeclaredVariables.insert(lexer->YYText());//ajouter un nauveau identifecateur
+	cout << lexer->YYText() << ":\t.quad 0"<<endl;
+	DeclaredVariables.insert(lexer->YYText());
 	current=(TOKEN) lexer->yylex();
 	while(current==COMMA){
 		current=(TOKEN) lexer->yylex();
@@ -257,8 +224,7 @@ void DeclarationPart(void){
 	current=(TOKEN) lexer->yylex();
 }
 
-// RelationalOperator := "==" | "!=" | "<" | ">" | "<=" | ">="  
-//c'est plus facile a faire 
+// RelationalOperator := "==" | "!=" | "<" | ">" | "<=" | ">="
 OPREL RelationalOperator(void){
 	OPREL oprel;
 	if(strcmp(lexer->YYText(),"==")==0)
@@ -312,43 +278,15 @@ bool Expression(void){
 		}
 		cout << "\tpush $0\t\t# False"<<endl;
 		cout << "\tjmp Suite"<<TagNumber<<endl;
-		cout << "Vrai"<<TagNumber<<":\tpush $0xFFFFFFFFFFFFFFFF\t\t# True"<<endl;	
+		cout << "Vrai"<<TagNumber<<":\tpush $0xFFFFFFFFFFFFFFFF\t\t# True"<<endl;
 		cout << "Suite"<<TagNumber<<":"<<endl;
-		return true; // Expression évaluée à vrai
+		return true;
 	}
-	return false; // Pas de comparaison, donc l'expression est évaluée à faux
+	return false;
 }
 
-
-// void Statement (void)
-// {
-// 	if(current == KEYWORD)
-// 	{
-// 		if(strcmp(lexer->YYText(),"IF")==0)
-// 		{
-// 			IfStatement();
-// 		}
-// 		if(strcmp(lexer->YYText(),"FOR")==0)
-// 		{
-// 			ForStatement();
-// 		}
-// 		if(strcmp(lexer->YYText(),"WHILE")==0)
-// 		{
-// 			WhileStatement();
-// 		}
-// 		if(strcmp(lexer->YYText(),"BEGIN")==0)
-// 		{
-// 			BlockStatement();
-// 		}
-// 	}
-// }
-
-
-
-
-
 // AssignementStatement := Identifier ":=" Expression
-void AssignementStatement(void){
+string AssignementStatement(void){
 	string variable;
 	if(current!=ID)
 		Error("Identificateur attendu");
@@ -363,16 +301,25 @@ void AssignementStatement(void){
 	current=(TOKEN) lexer->yylex();
 	Expression();
 	cout << "\tpop "<<variable<<endl;
+	return variable;
 }
 
+
+void ForStatement(void);
+// void WhileStatement (void);
 // Statement := AssignementStatement
 void Statement(void){
-	AssignementStatement();
+	if(strcmp(lexer->YYText(),"FOR")==0)
+	ForStatement();
+	// else if (strcmp(lexer->YYText(),"WHILE")==0)
+	// // WhileStatement();
+    else 
+	 AssignementStatement();
 }
 
 // StatementPart := Statement {";" Statement} "."
 void StatementPart(void){
-	cout << "\t.text\t\t# The following lines contain the program"<<endl;//Elle commence par émettre des directives pour spécifier que les instructions suivantes font partie du texte du programme (\t.text)
+	cout << "\t.text\t\t# The following lines contain the program"<<endl;
 	cout << "\t.globl main\t# The main function must be visible from outside"<<endl;
 	cout << "main:\t\t\t# The main function body :"<<endl;
 	cout << "\tmovq %rsp, %rbp\t# Save the position of the stack's top"<<endl;
@@ -388,118 +335,93 @@ void StatementPart(void){
 
 // Program := [DeclarationPart] StatementPart
 void Program(void){
-	if(current==RBRACKET) // on a pas busoin de verifeir (
+	if(current==RBRACKET)
 		DeclarationPart();
-	StatementPart();	
+	StatementPart();
 }
 
 
-
-// BlockStatement := "BEGIN" Statement {";" Statement} "END"
-// void BlockStatement(void){
-// 	current=(TOKEN) lexer->yylex();
-// 	Statement();
-// 	while(current==SEMICOLON){
-// 		current=(TOKEN) lexer->yylex();	// Skip the ";"
-// 		Statement();
-// 	};
-// 	if(current!=KEYWORD||strcmp(lexer->YYText(), "END")!=0)
-// 		Error("mot-clé END attendu");
-// 	current=(TOKEN) lexer->yylex();
-// }
-
-
-
-
-//  la fonction qui dit si c'est un mot cle
-int IsKeyWord(const char * mot)
+bool IsKeyword(const char * mot )
 {
-    if(current != KEYWORD)
-	{
-		return 0;
-	}
-    else{
-		 return strcmp(mot, lexer->YYText()) == 0;
-		}
-	
+   if(current !=KEYWORD)
+     return false;
+	else
+	return strcmp(mot, lexer->YYText())==0;
 }
 
-// poureviter les warning 
-void ReadKeyWord(const char * mot )
+
+void ForStatement(void)
 {
-if(!IsKeyWord(mot)){Error("un key word est attendue ");}
+unsigned long long tag = TagNumber++;
+string var_boucle;
+string keyword;
 
-else{// converssion  
+if(current != KEYWORD)// il a reconnue ca 
+{Error("c'est pas un keyword  ");}
+if(strcmp(lexer->YYText(),"FOR")!=0)
+{Error("c'est pas un for !!!!!!!");}
 
-current= (TOKEN)  lexer->yylex();
+ current = (TOKEN) lexer->yylex();
+ var_boucle=AssignementStatement();
+
+ if(IsKeyword("TO") || IsKeyword("DOWNTO")  ) //comparer le i avec rax
+ { 
+ keyword= lexer->YYText();
+
+ current = (TOKEN) lexer->yylex();
+ Expression();
+
+ cout<<"\tTestFor"<<tag<<":"<<endl;
+ cout<<"\tmov (%rsp) , %rax \t# Get the result of expression"<<endl;
+ cout<< "\tcmp " <<  "%rax ," <<var_boucle<<endl;
+
+ if(keyword == "TO")
+ 	cout<<"\tjae EndFor"<<tag<<"\t# if i>= resultat de l'expression , jump out of the loop"<<tag<<endl;
+ if(keyword == "DOWNTO")
+  	cout<<"\tjbe EndFor"<<tag<<"\t# if i<= resultat de l'expression , jump out of the loop"<<tag<<endl;
+
+ if( IsKeyword("DO"))
+ {
+current = (TOKEN) lexer->yylex();
+ Statement();
+ if(keyword == "TO")
+ {cout<<"incq "<<var_boucle<<endl;}
+ if(keyword =="DOWNTO")
+ {cout<<"decq "<<var_boucle<<endl;}
+
+ cout<<"jmp TestFor"<<tag<<endl; 
+
+ }
+ 
+ }
+ cout<<"\tEndFor"<<tag<<":"<<endl;
+
 }
 
+
+
+
+
+
+//WhileStatement := "WHILE" Expression "DO" Statement
+void WhileStatement (void)
+{
+ unsigned long long tag=TagNumber++;
+ cout<<"While"<<tag<< ":"<<endl<<endl;//faire une etiquet while
+ current = (TOKEN) lexer->yylex();
+ if(Expression()!= BOOLEAN)
+    Error("expression boolean attendue ");
+cout<<"\tpop %rax \t# Get the result of expression"<<endl;
+cout<<"\tcmpq $0, %rax"<<endl;
+cout<<"\tje EndWhile"<<tag<<"\t# if FALSE, jump out of the loop"<<tag<<endl;
+if(current != KEYWORD || strcmp(lexer->YYText(), "DO")!=0)//if next char is not a keyword or a do =->error
+  Error("mot-clé DO attendu");
+//sinon il y'a le DO
+current=(TOKEN) lexer->yylex();
+Statement();
+cout<<"\tjmp While"<<tag<<endl;// faire le bouclage
+cout<<"EndWhile"<<tag<<":"<<endl;
 }
-
-
-
-
-// WhileStatement := "WHILE" Expression "DO" Statement
-// void WhileStatement(void){
-// 	unsigned long long tag=TagNumber++;
-// 	cout<<"While"<<tag<<":"<<endl;
-// 	current=(TOKEN) lexer->yylex();
-// 	if(Expression()!=BOOLEAN)
-// 		Error("expression booléene attendue");
-// 	cout<<"\tpop %rax\t# Get the result of expression"<<endl;
-// 	cout<<"\tcmpq $0, %rax"<<endl;
-// 	cout<<"\tje EndWhile"<<tag<<"\t# if FALSE, jump out of the loop"<<tag<<endl;
-// 	if(current!=KEYWORD||strcmp(lexer->YYText(), "DO")!=0)
-// 		Error("mot-clé DO attendu");
-// 	current=(TOKEN) lexer->yylex();
-// 	Statement();
-// 	cout<<"\tjmp While"<<tag<<endl;
-// 	cout<<"EndWhile"<<tag<<":"<<endl;
-// }
-
- void ForStatement(void);
-//echouter moi ce  qu'il faut faire 
-//refaire chaque fonction from scratch tp 2 tp 3
-// essayer avce make et debuguer avec ddd
-//le four statement pour l'executer il nous faux le bloc statement 
-//quand quelque chose ne marche pas c'est une chnace pour nous d'apprendre une chose 
-
-
-
-
-
-
-
-
-
-
-
-// IfStatement := "IF" Expression "THEN" Statement ["ELSE" Statement]
-// void IfStatement(void){
-// 	unsigned long long tag=TagNumber++;
-// 	current=(TOKEN) lexer->yylex();
-// 	if(Expression()!=BOOLEAN)
-// 		Error("le type de l'expression doit être BOOLEAN");
-// 	cout<<"\tpop %rax\t# Get the result of expression"<<endl;
-// 	cout<<"\tcmpq $0, %rax"<<endl;
-// 	cout<<"\tje Else"<<tag<<"\t# if FALSE, jump to Else"<<tag<<endl;
-// 	if(current!=KEYWORD||strcmp(lexer->YYText(),"THEN")!=0)
-// 		Error("mot-clé 'THEN' attendu");
-// 	current=(TOKEN) lexer->yylex();
-// 	Statement();
-// 	cout<<"\tjmp Next"<<tag<<"\t# Do not execute the else statement"<<endl;
-// 	cout<<"Else"<<tag<<":"<<endl; // Might be the same effective adress than Next:
-// 	if(current==KEYWORD&&strcmp(lexer->YYText(),"ELSE")==0){
-// 		current=(TOKEN) lexer->yylex();
-// 		Statement();
-// 	}
-// 	cout<<"Next"<<tag<<":"<<endl;
-// }
-
-
-
-
-
 
 
 int main(void){	// First version : Source code on standard input and assembly code on standard output
@@ -511,92 +433,9 @@ int main(void){	// First version : Source code on standard input and assembly co
 	// Trailer for the gcc assembler / linker
 	cout << "\tmovq %rbp, %rsp\t\t# Restore the position of the stack's top"<<endl;
 	cout << "\tret\t\t\t# Return from main function"<<endl;
-	// if(current!=FEOF){
-	// 	cerr <<"Caractères en trop à la fin du programme : ["<<current<<"]";
-	// 	Error("."); // unexpected characters at the end of program
-	// }
+	if(current!=FEOF){
+		cerr <<"Caractères en trop à la fin du programme : ["<<current<<"]";
+		Error("."); // unexpected characters at the end of program
+	}
 
 }
-		
-			
-
-
-
-
-
-//void ForStatement(void){
-//     unsigned long long tag=TagNumber++;
-//     current=(TOKEN) lexer->yylex();
-//     if(current!=ID)
-//         Error("identificateur attendu");
-//     string loopVar = lexer->YYText(); // Store loop variable name
-//     current=(TOKEN) lexer->yylex();
-//     if(current!=ASSIGN)
-//         Error(":= attendu");
-//     current=(TOKEN) lexer->yylex();
-//     if(Expression()!=INTEGER) // Check if initial value is integer
-//         Error("valeur entière attendue pour la variable de boucle");
-//     cout << "\tpop %" << loopVar << "\t# Initial value for loop variable" << endl;
-
-//     bool isDownTo = false;
-//     if(current==TO){
-//         current=(TOKEN) lexer->yylex();
-//     } else if(current==DOWNTO){
-//         isDownTo = true;
-//         current=(TOKEN) lexer->yylex();
-//     } else {
-//         Error("TO ou DOWNTO attendu");
-//     }
-
-//     if(Expression()!=INTEGER) // Check if final value is integer 
-//         Error("valeur entière attendue pour la variable de boucle");
-//     string finalValue = lexer->YYText(); // Store final value for loop
-//     cout << "\tpop %rdx\t# Final value for loop" << endl;
-
-//     if (isDownTo) {
-//         cout << "\tcmpq %" << loopVar << ", %rdx" << endl; // Compare loop variable with final value for DOWNTO loop
-//         cout << "\tjge EndFor" << tag << "\t# Jump to end if loop variable is greater than final value" << endl;
-//     } else {
-//         cout << "\tcmpq %" << loopVar << ", %rdx" << endl; // Compare loop variable with final value for TO loop
-//         cout << "\tjle EndFor" << tag << "\t# Jump to end if loop variable is less than final value" << endl;
-//     }
-
-//     if(current!=DO)
-//         Error("DO attendu");
-//     current=(TOKEN) lexer->yylex();
-//     Statement();
-//     if (isDownTo) {
-//         cout << "\tdecq %" << loopVar << endl; // Decrement loop variable for DOWNTO loop
-//     } else {
-//         cout << "\tincq %" << loopVar << endl; // Increment loop variable for TO loop
-//     }
-//     cout << "\tjmp For" << tag << endl; // Jump to beginning of loop
-//     cout << "EndFor" << tag << ":" << endl;
-// }
-
-
-//IfStatement := "IF" Expression "THEN" Statement [ "ELSE" Statement ]
-
-// enum TYPES Type(void){
-// 	if(current!=KEYWORD)
-// 		Error("type attendu");
-// 	if(strcmp(lexer->YYText(),"BOOLEAN")==0){
-// 		current=(TOKEN) lexer->yylex();
-// 		return BOOLEAN;
-// 	}	
-// 	else if(strcmp(lexer->YYText(),"INTEGER")==0){
-// 		current=(TOKEN) lexer->yylex();
-// 		return INTEGER;
-// 	}
-// 	else if(strcmp(lexer->YYText(),"DOUBLE")==0){
-// 		current=(TOKEN) lexer->yylex();
-// 		return DOUBLE;
-// 	}
-// 	else if(strcmp(lexer->YYText(),"CHAR")==0){
-// 		current=(TOKEN) lexer->yylex();
-// 		return CHAR;
-// 	}
-// 	else
-// 		Error("type inconnu");
-	
-// }

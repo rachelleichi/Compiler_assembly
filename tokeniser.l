@@ -1,7 +1,7 @@
 %{
-// This is our Lexical tokeniser 
+// This is our Lexical tokeniser
 // It should be compiled into cpp with :
-// flex++ -d -otokeniser.cpp tokeniser.l 
+// flex++ -d -otokeniser.cpp tokeniser.l
 // And then compiled into object with
 // g++ -c tokeniser.cpp
 // tokens can be read using lexer->yylex()
@@ -24,6 +24,7 @@ ws      [ \t\n\r]+
 alpha   [A-Za-z]
 digit   [0-9]
 number  {digit}+
+keyword (FOR|TO|DO|DOWNTO)
 id	{alpha}({alpha}|{digit})*
 addop	(\+|\-|\|\|)
 mulop	(\*|\/|%|\&\&)
@@ -36,6 +37,7 @@ unknown [^\"A-Za-z0-9 \n\r\t\(\)\<\>\=\!\%\&\|\}\-\;\.]+
 {mulop}		return MULOP;
 {relop}		return RELOP;
 {number}	return NUMBER;
+{keyword}   return KEYWORD;
 {id}		return ID;
 {stringconst}	return STRINGCONST;
 "["		return RBRACKET;
@@ -47,6 +49,7 @@ unknown [^\"A-Za-z0-9 \n\r\t\(\)\<\>\=\!\%\&\|\}\-\;\.]+
 "("		return RPARENT;
 ")"		return LPARENT;
 "!"		return NOT;
+
 <<EOF>>		return FEOF;
 {ws}    {/* skip blanks and tabs */};
 "(*"    { /* Skip comments between '(*' and '*)' */
@@ -57,11 +60,10 @@ unknown [^\"A-Za-z0-9 \n\r\t\(\)\<\>\=\!\%\&\|\}\-\;\.]+
     	        			break;
     	     			else
   	          			unput(c);
-  	   		}	
+  	   		}
 		}
 	};
 
 {unknown}	return UNKNOWN;
 
 %%
-
